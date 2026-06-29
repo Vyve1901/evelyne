@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<!-- EDITE AQUI — título -->
+<title>vyve | fotografia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200;12..96,400;12..96,800&family=Space+Grotesk:wght@300;400;500&family=Cormorant:ital,wght@0,300;1,300&display=swap" rel="stylesheet"/>
+<style>
+/* ═══ VARIÁVEIS — identidade vyve ═══ */
+:root{
+  --ink:#0A0716;
+  --ink2:#16112C;
+  --violet:#9B72CF;
+  --lilac:#D4BBEE;
+  --snow:#EDE8F8;
+  --fog:rgba(201,184,232,0.5);
+  --rule:rgba(180,140,235,0.15);
+  --T:.65s cubic-bezier(.76,0,.24,1);
+  --ff-brand:'Bricolage Grotesque',sans-serif;
+  --ff-body:'Space Grotesk',sans-serif;
+  --ff-serif:'Cormorant',serif;
+}
+
+/* ═══ BASE ═══ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+body{
+  background:radial-gradient(ellipse at 50% 0%,var(--ink2) 0%,var(--ink) 70%);
+  background-attachment:fixed;
+  color:var(--snow);
+  font-family:var(--ff-body);font-weight:300;
+  overflow-x:hidden;cursor:none;
+}
+img{display:block;width:100%;height:auto}
+a{color:inherit;text-decoration:none}
+
+/* ─ Seleção de texto ─ */
+::selection{background:rgba(155,114,207,.35);color:var(--snow)}
+
+/* ─ Scrollbar temática ─ */
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:var(--ink)}
+::-webkit-scrollbar-thumb{background:var(--violet);border-radius:2px}
+
+/* ─ Grain global (textura de filme) ─ */
+body::before{
+  content:'';position:fixed;inset:0;z-index:9990;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='.042'/%3E%3C/svg%3E");
+  opacity:.55;mix-blend-mode:overlay;
+}
+
+/* ═══ CURSOR CUSTOMIZADO ═══ */
+#cur{
+  position:fixed;width:10px;height:10px;
+  background:var(--violet);border-radius:50%;
+  pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%);
+  transition:transform .15s,width .3s,height .3s,opacity .3s;
+}
+#cur2{
+  position:fixed;width:36px;height:36px;
+  border:1px solid rgba(196,181,253,.35);border-radius:50%;
+  pointer-events:none;z-index:9998;
+  transform:translate(-50%,-50%);
+  transition:transform .45s cubic-bezier(.23,1,.32,1),width .4s,height .4s;
+}
+body:hover #cur{opacity:1}
+
+/* ═══ PLACEHOLDER ═══ */
+.ph{
+  position:absolute;inset:0;
+  background:var(--ink2);
+  border:1px dashed var(--rule);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:.6rem;color:var(--fog);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;
+}
+.ph svg{width:32px;height:32px;stroke:var(--violet);fill:none;stroke-width:1;opacity:.4}
+
+/* ═══ NAV ═══ */
+header{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:1.6rem 3rem;
+  transition:background .4s,backdrop-filter .4s;
+}
+header.scrolled{
+  background:rgba(7,3,14,.82);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+}
+/* Logo vyve */
+.logo{
+  display:flex;flex-direction:row;align-items:center;gap:.85rem;
+  line-height:1;
+}
+.logo-brand{
+  font-family:var(--ff-brand);
+  font-size:1.6rem;font-weight:800;
+  color:var(--lilac);letter-spacing:-.02em;text-transform:lowercase;
+  filter:url(#liquid-nav) drop-shadow(0 0 8px rgba(212,187,238,0.35));
+  transition:filter .3s;
+}
+.logo:hover .logo-brand{filter:url(#liquid-nav) drop-shadow(0 0 16px rgba(212,187,238,0.6))}
+.logo-sub{
+  font-family:var(--ff-body);
+  font-size:.48rem;font-weight:300;
+  letter-spacing:.42em;text-transform:uppercase;
+  color:rgba(201,184,232,0.38);
+  border-left:1px solid var(--rule);
+  padding-left:.85em;
+}
+.nav-r{display:flex;gap:2.5rem;list-style:none}
+.nav-r a{
+  font-family:var(--ff-body);
+  font-size:.62rem;font-weight:300;letter-spacing:.22em;text-transform:uppercase;color:var(--fog);
+  position:relative;transition:color .3s;
+}
+.nav-r a::after{
+  content:'';position:absolute;bottom:-.3rem;left:0;right:0;
+  height:1px;background:var(--lilac);
+  transform:scaleX(0);transform-origin:right;
+  transition:transform .4s var(--T);
+}
+.nav-r a:hover{color:var(--lilac)}
+.nav-r a:hover::after{transform:scaleX(1);transform-origin:left}
+
+/* ═══ HERO ═══ */
+.hero{
+  position:relative;height:100vh;min-height:640px;
+  display:flex;align-items:flex-end;overflow:hidden;
+}
+.hero-img{position:absolute;inset:-12% 0;}
+.hero-img .ph{position:absolute;inset:0;height:100%;font-size:.9rem}
+.hero-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:center;transition:transform 8s ease-out}
+/* gradiente editorial — pesado em baixo, leve em cima */
+.hero-veil{
+  position:absolute;inset:0;
+  background:
+    linear-gradient(to top,rgba(7,3,14,1) 0%,rgba(7,3,14,.4) 35%,rgba(7,3,14,0) 65%),
+    linear-gradient(to right,rgba(7,3,14,.3) 0%,transparent 50%);
+}
+.hero-body{
+  position:relative;z-index:2;
+  width:100%;padding:0 3rem 3.5rem;
+}
+/* EDITE AQUI — tag */
+.hero-tag{
+  font-family:var(--ff-body);
+  font-size:.58rem;font-weight:300;letter-spacing:.35em;text-transform:uppercase;
+  color:rgba(212,187,238,.5);margin-bottom:1.6rem;
+  display:flex;align-items:center;gap:.9rem;
+}
+.hero-tag::before{content:'';display:block;width:28px;height:1px;background:var(--violet)}
+
+/* Nome da marca no hero — grande e líquido */
+.hero-brand{
+  font-family:var(--ff-brand);
+  font-size:clamp(6rem,18vw,18rem);
+  font-weight:800;line-height:.85;letter-spacing:-.03em;
+  text-transform:lowercase;
+  color:var(--lilac);
+  filter:url(#liquid-hero) drop-shadow(0 0 40px rgba(212,187,238,.28));
+}
+/* Nome real da fotógrafa abaixo */
+.hero-photographer{
+  font-family:var(--ff-body);
+  font-size:.65rem;font-weight:300;
+  letter-spacing:.4em;text-transform:uppercase;
+  color:rgba(201,184,232,.45);
+  margin-top:2.5rem;margin-bottom:0;
+}
+
+/* EDITE AQUI — subtítulo */
+.hero-desc{
+  margin-top:2rem;
+  font-family:var(--ff-body);
+  font-size:.85rem;font-weight:300;
+  color:rgba(212,187,238,.45);
+  max-width:340px;line-height:1.75;
+  border-left:1px solid rgba(180,140,235,.3);
+  padding-left:1.25rem;
+}
+.hero-cta{
+  display:inline-flex;align-items:center;gap:.8rem;
+  margin-top:2.5rem;
+  font-family:var(--ff-body);
+  font-size:.62rem;font-weight:400;letter-spacing:.25em;text-transform:uppercase;
+  color:var(--lilac);
+  padding:.9rem 2.25rem;
+  border:1px solid rgba(212,187,238,.2);
+  transition:border-color .3s,background .3s,color .3s;
+}
+.hero-cta:hover{background:var(--violet);border-color:var(--violet);color:#fff}
+
+/* número decorativo canto direito */
+.hero-counter{
+  position:absolute;right:3rem;bottom:3.5rem;z-index:2;
+  writing-mode:vertical-rl;
+  font-family:'Cormorant',serif;font-size:.6rem;
+  letter-spacing:.22em;text-transform:uppercase;color:var(--fog);
+  display:flex;align-items:center;gap:.75rem;
+}
+.hero-counter::after{
+  content:'';display:block;
+  width:1px;height:60px;
+  background:linear-gradient(to bottom,var(--violet),transparent);
+}
+
+/* ═══ MANIFESTO ═══ */
+.manifesto{
+  padding:7rem 3rem;
+  display:flex;justify-content:center;
+  border-top:1px solid var(--rule);
+  border-bottom:1px solid var(--rule);
+}
+/* EDITE AQUI — frase de manifesto */
+.manifesto-q{
+  font-family:var(--ff-serif);
+  font-size:clamp(1.8rem,4.5vw,4rem);
+  font-weight:300;font-style:italic;
+  line-height:1.2;text-align:center;
+  max-width:900px;
+  color:rgba(212,187,238,.6);
+}
+.manifesto-q em{
+  color:var(--lilac);font-style:normal;
+  font-family:var(--ff-brand);font-size:.7em;font-weight:800;
+  letter-spacing:-.02em;text-transform:lowercase;
+  filter:url(#liquid-nav) drop-shadow(0 0 10px rgba(212,187,238,.4));
+}
+
+/* ═══ GALERIA EDITORIAL — proporções originais ═══ */
+.editorial{display:flex;flex-direction:column;gap:3px}
+
+/* Linha full-width */
+.gal-full{overflow:hidden}
+.gal-full img{width:100%;height:auto;display:block;transition:transform 1s var(--T)}
+.gal-full:hover img{transform:scale(1.025)}
+
+/* Linha 2 colunas iguais */
+.gal-2col{display:grid;grid-template-columns:1fr 1fr;gap:3px;align-items:start}
+/* Linha 2 colunas assimétrica: retrato | paisagem */
+.gal-2col.asymL{grid-template-columns:2fr 3fr}
+.gal-2col.asymR{grid-template-columns:3fr 2fr}
+
+/* Linha 3 colunas iguais */
+.gal-3col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;align-items:start}
+
+/* Célula individual (controla overflow p/ zoom) */
+.gal-cell{overflow:hidden}
+.gal-cell img{width:100%;height:auto;display:block;transition:transform 1s var(--T)}
+.gal-cell:hover img{transform:scale(1.03)}
+
+/* ═══ SOBRE ═══ */
+.about{
+  display:grid;grid-template-columns:52% 48%;
+  min-height:90vh;
+  border-top:1px solid var(--rule);
+}
+.about-photo{position:relative;overflow:hidden;min-height:600px}
+.about-photo .ph{position:absolute;inset:0;height:100%}
+.about-photo img{width:100%;height:100%;object-fit:cover;object-position:top center;position:absolute;inset:0}
+/* fusão editorial foto → conteúdo */
+.about-photo::after{
+  content:'';position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(to right,transparent 60%,rgba(22,17,44,.95) 100%),
+             linear-gradient(to top,rgba(10,7,22,.5) 0%,transparent 30%);
+}
+/* texto "sobre" gigante em background */
+.about-bg-text{
+  position:absolute;bottom:-1rem;left:-1rem;
+  font-family:var(--ff-brand);
+  font-size:clamp(6rem,15vw,14rem);
+  font-weight:800;text-transform:lowercase;letter-spacing:-.04em;
+  color:rgba(155,114,207,.06);
+  line-height:1;pointer-events:none;white-space:nowrap;
+  z-index:0;
+}
+.about-content{
+  display:flex;flex-direction:column;justify-content:center;
+  padding:6rem 4rem;background:var(--ink2);
+}
+.about-label{
+  font-size:.58rem;letter-spacing:.32em;text-transform:uppercase;
+  color:var(--violet);margin-bottom:2rem;
+}
+/* EDITE AQUI — título sobre */
+.about-h{
+  font-family:var(--ff-brand);
+  font-size:clamp(2.5rem,4.5vw,4.5rem);
+  font-weight:800;line-height:.95;margin-bottom:2.5rem;
+  text-transform:lowercase;letter-spacing:-.02em;
+}
+.about-h em{
+  font-style:italic;font-weight:200;
+  font-family:var(--ff-serif);
+  color:var(--lilac);font-size:1.1em;letter-spacing:0;text-transform:none;
+}
+/* EDITE AQUI — texto sobre */
+.about-p{font-size:.88rem;line-height:1.9;color:rgba(240,236,252,.6)}
+.about-p + .about-p{margin-top:1rem}
+.about-p strong{color:var(--snow);font-weight:400}
+/* EDITE AQUI — assinatura */
+.sig{
+  font-family:var(--ff-brand);font-size:2.4rem;font-weight:800;
+  font-style:normal;letter-spacing:-.03em;text-transform:lowercase;
+  color:var(--lilac);margin-top:2.5rem;
+  filter:url(#liquid-nav) drop-shadow(0 0 12px rgba(212,187,238,.4));
+}
+
+/* ═══ SERVIÇOS ═══ */
+.services{
+  padding:7rem 3rem;
+  border-top:1px solid var(--rule);
+}
+.svc-head{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:2rem;align-items:baseline;
+  margin-bottom:5rem;
+}
+/* EDITE AQUI */
+.svc-title{
+  font-family:var(--ff-brand);
+  font-size:clamp(3rem,6vw,6rem);
+  font-weight:800;text-transform:lowercase;line-height:.88;letter-spacing:-.03em;
+  color:var(--snow);
+}
+.svc-title i{
+  display:block;font-style:italic;font-weight:200;
+  font-family:var(--ff-serif);letter-spacing:0;text-transform:none;
+  color:var(--lilac);font-size:1.05em;
+}
+.svc-intro{font-size:.85rem;color:var(--fog);line-height:1.75;max-width:400px}
+
+/* lista de serviços — estilo tabela editorial */
+.svc-list{display:flex;flex-direction:column}
+.svc-item{
+  display:grid;
+  grid-template-columns:3.5rem 1fr 1fr;
+  gap:2rem;align-items:start;
+  padding:2rem 0;
+  border-top:1px solid var(--rule);
+  border-left:2px solid transparent;
+  padding-left:0;
+  transition:background .4s,border-color .4s;
+}
+.svc-item:last-child{border-bottom:1px solid var(--rule)}
+.svc-item:hover{border-left-color:var(--violet);background:rgba(22,17,44,.6);padding-left:.5rem}
+.svc-n{
+  font-family:'Cormorant',serif;
+  font-size:2.2rem;font-weight:700;line-height:1;
+  color:var(--rule);transition:color .3s;
+}
+.svc-item:hover .svc-n{color:var(--violet)}
+/* EDITE AQUI — nome dos serviços */
+.svc-name{
+  font-family:var(--ff-brand);
+  font-size:1.5rem;font-weight:800;font-style:normal;
+  text-transform:lowercase;letter-spacing:-.02em;
+  color:var(--snow);padding-top:.2rem;
+}
+/* EDITE AQUI — descrição + itens */
+.svc-detail{padding-top:.35rem}
+.svc-desc{font-size:.8rem;color:var(--fog);line-height:1.7;margin-bottom:1rem}
+.svc-tags{display:flex;flex-wrap:wrap;gap:.4rem}
+.svc-tag{
+  font-size:.55rem;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--fog);
+  padding:.3rem .75rem;border:1px solid var(--rule);
+}
+
+/* ═══ CONTATO ═══ */
+.contact{
+  position:relative;overflow:hidden;
+  min-height:85vh;
+  display:flex;align-items:center;
+  border-top:1px solid var(--rule);
+  padding:6rem 3rem;
+}
+/* texto gigante de fundo */
+.contact-bg{
+  position:absolute;
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  font-family:var(--ff-brand);
+  font-size:clamp(8rem,22vw,22rem);
+  font-weight:800;text-transform:lowercase;letter-spacing:-.04em;
+  color:rgba(124,58,237,.05);
+  white-space:nowrap;pointer-events:none;
+}
+.contact-inner{position:relative;z-index:2;max-width:700px}
+.contact-label{
+  font-size:.58rem;letter-spacing:.32em;text-transform:uppercase;
+  color:var(--violet);margin-bottom:1.5rem;
+}
+/* EDITE AQUI */
+.contact-h{
+  font-family:var(--ff-brand);
+  font-size:clamp(3rem,7vw,7rem);
+  text-transform:lowercase;letter-spacing:-.03em;
+  font-weight:800;font-style:normal;
+  line-height:1;margin-bottom:2.5rem;
+  color:var(--snow);
+}
+.contact-h em{
+  font-family:var(--ff-serif);font-style:italic;font-weight:300;
+  font-size:.85em;letter-spacing:0;text-transform:none;color:rgba(237,232,248,.6);
+}
+.contact-h strong{font-weight:800;color:var(--lilac);display:block;filter:url(#liquid-nav)}
+/* EDITE AQUI — texto contato */
+.contact-txt{
+  font-size:.85rem;color:var(--fog);
+  line-height:1.75;max-width:380px;margin-bottom:2.5rem;
+}
+.contact-btns{display:flex;gap:1rem;flex-wrap:wrap}
+/* EDITE AQUI — WhatsApp: troque 5535997743447 */
+.btn-wa{
+  display:inline-flex;align-items:center;gap:.85rem;
+  background:var(--violet);color:#fff;
+  padding:1.1rem 2.25rem;
+  font-size:.62rem;font-weight:400;letter-spacing:.2em;text-transform:uppercase;
+  box-shadow:0 0 40px rgba(124,58,237,.4);
+  transition:background .3s,box-shadow .3s,transform .3s var(--T);
+}
+.btn-wa:hover{background:#6d28d9;box-shadow:0 0 60px rgba(124,58,237,.6);transform:translateY(-2px)}
+/* EDITE AQUI — Instagram */
+.btn-ig{
+  display:inline-flex;align-items:center;gap:.85rem;
+  background:transparent;color:var(--snow);
+  border:1px solid var(--rule);
+  padding:1.1rem 2.25rem;
+  font-size:.62rem;font-weight:400;letter-spacing:.2em;text-transform:uppercase;
+  transition:border-color .3s,transform .3s var(--T);
+}
+.btn-ig:hover{border-color:var(--violet);transform:translateY(-2px)}
+/* EDITE AQUI — e-mail */
+.contact-mail{margin-top:1.5rem;font-size:.75rem;color:var(--fog)}
+.contact-mail a{color:var(--lilac);transition:opacity .2s}
+.contact-mail a:hover{opacity:.65}
+
+/* ═══ FOOTER ═══ */
+footer{
+  padding:1.5rem 3rem;border-top:1px solid var(--rule);
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:.6rem;letter-spacing:.1em;color:var(--fog);
+}
+.f-logo{
+  font-family:var(--ff-brand);font-size:1.1rem;font-weight:800;
+  letter-spacing:-.02em;text-transform:lowercase;
+  color:rgba(212,187,238,.3);
+  filter:url(#liquid-nav);
+}
+
+/* ═══ GALERIA — LABEL DE ENTRADA ═══ */
+.gal-intro{
+  display:flex;align-items:center;gap:2rem;
+  padding:2rem 3rem;
+  border-top:1px solid var(--rule);
+}
+.gal-intro span{
+  font-family:var(--ff-body);font-size:.52rem;font-weight:300;
+  letter-spacing:.45em;text-transform:uppercase;color:var(--violet);
+  white-space:nowrap;
+}
+.gal-rule{flex:1;height:1px;background:var(--rule)}
+
+/* ═══ STATS STRIP ═══ */
+.stats{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);
+}
+.stat{
+  padding:3rem;display:flex;flex-direction:column;gap:.9rem;
+  border-right:1px solid var(--rule);
+}
+.stat:last-child{border-right:none}
+.stat-n{
+  font-family:var(--ff-brand);font-size:clamp(2rem,3.5vw,3.5rem);
+  font-weight:800;letter-spacing:-.04em;color:var(--lilac);line-height:1;
+}
+.stat-l{
+  font-family:var(--ff-body);font-size:.55rem;font-weight:300;
+  letter-spacing:.22em;text-transform:uppercase;color:var(--fog);
+}
+
+/* ═══ HAMBURGER MOBILE ═══ */
+.hamburger{
+  display:none;flex-direction:column;justify-content:center;gap:7px;
+  width:34px;height:34px;background:none;border:none;padding:0;
+  cursor:none;
+}
+.hamburger span{
+  display:block;height:1px;width:100%;background:var(--lilac);
+  transition:transform .45s var(--T),opacity .3s,width .3s;
+}
+.hamburger span:nth-child(2){width:65%}
+.hamburger.open span:nth-child(1){transform:translateY(8px) rotate(45deg)}
+.hamburger.open span:nth-child(2){opacity:0;width:0}
+.hamburger.open span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
+
+/* ═══ REVEAL ANIMATION ═══ */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .9s var(--T),transform .9s var(--T)}
+.reveal.visible{opacity:1;transform:none}
+
+/* ═══ RESPONSIVE ═══ */
+@media(max-width:900px){
+  header{padding:1.25rem 1.5rem}
+  .hamburger{display:flex}
+  /* nav vira overlay fullscreen */
+  .nav-r{
+    position:fixed;top:0;left:0;right:0;bottom:0;z-index:98;
+    flex-direction:column;align-items:center;justify-content:center;
+    gap:2.5rem;
+    background:rgba(10,7,22,.97);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+    opacity:0;visibility:hidden;pointer-events:none;
+    transition:opacity .4s var(--T),visibility .4s;
+  }
+  .nav-r.open{opacity:1;visibility:visible;pointer-events:auto}
+  .nav-r a{font-size:1.1rem;letter-spacing:.12em}
+  .nav-r a::after{bottom:-.4rem}
+  .hero-body{padding:0 1.5rem 3rem}
+  .hero-counter{display:none}
+  .manifesto{padding:5rem 1.5rem}
+  .gal-intro{padding:1.5rem 1.5rem}
+  .stats{grid-template-columns:1fr;border-bottom:none}
+  .stat{border-right:none;border-bottom:1px solid var(--rule);padding:2rem 1.5rem}
+  .gal-2col,.gal-3col{grid-template-columns:1fr!important}
+  .gal-2col.asymL,.gal-2col.asymR{grid-template-columns:1fr!important}
+  .about{grid-template-columns:1fr}
+  .about-photo{min-height:55vw}
+  .about-photo::after{background:linear-gradient(to bottom,transparent 70%,rgba(22,17,44,.95) 100%)}
+  .about-content{padding:3rem 1.5rem}
+  .services{padding:4rem 1.5rem}
+  .svc-head{grid-template-columns:1fr}
+  .svc-item{grid-template-columns:2.5rem 1fr;gap:1rem}
+  .svc-detail{grid-column:2}
+  .contact{padding:5rem 1.5rem;min-height:auto}
+  footer{padding:1.25rem 1.5rem;flex-direction:column;gap:.75rem;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<!-- Filtros SVG líquidos da identidade vyve -->
+<svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+  <defs>
+    <!-- versão suave para o nav/manifesto -->
+    <filter id="liquid-nav" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.018 0.032" numOctaves="2" seed="9" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <!-- versão intensa para o hero -->
+    <filter id="liquid-hero" x="-8%" y="-8%" width="116%" height="116%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.011 0.022" numOctaves="2" seed="9" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+
+<!-- cursor -->
+<div id="cur"></div>
+<div id="cur2"></div>
+
+<!-- ═══ NAV ═══ -->
+<header id="hdr">
+  <div class="logo">
+    <span class="logo-brand">vyve</span>
+    <span class="logo-sub">fotografia</span>
+  </div>
+  <ul class="nav-r" id="navR">
+    <li><a href="#galeria">Galeria</a></li>
+    <li><a href="#sobre">Sobre</a></li>
+    <li><a href="#servicos">Serviços</a></li>
+    <li><a href="#contato">Contato</a></li>
+  </ul>
+  <button class="hamburger" id="ham" aria-label="Abrir menu">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+  <div class="hero-img">
+    <img src="foto-hero.jpg" alt="vyve fotografia" style="object-position:center"/>
+  </div>
+  <div class="hero-veil"></div>
+
+  <div class="hero-body">
+    <!-- EDITE AQUI -->
+    <div class="hero-tag">Espírito Santo do Dourado · MG</div>
+    <div class="hero-brand">vyve</div>
+    <p class="hero-photographer">por Evelyne Rodrigues</p>
+    <p class="hero-desc">
+      Documentando momentos especiais e transformando-os em eternas lembranças.
+    </p>
+    <a href="#galeria" class="hero-cta">Ver portfólio</a>
+  </div>
+
+  <div class="hero-counter">scroll</div>
+</section>
+
+
+<!-- ═══ MANIFESTO ═══ -->
+<div class="manifesto reveal">
+  <!-- EDITE AQUI — frase de impacto -->
+  <p class="manifesto-q">
+    "Cada foto é um fragmento de tempo<br/>guardado por <em>vyve</em> —<br/>um coração que continua batendo."
+  </p>
+</div>
+
+
+<!-- label de entrada da galeria -->
+<div class="gal-intro reveal">
+  <span>Portfólio</span>
+  <div class="gal-rule"></div>
+  <span>vyve fotografia</span>
+</div>
+
+<!-- ═══ GALERIA EDITORIAL ═══ -->
+<section class="editorial" id="galeria">
+
+  <!-- Linha 1: retrato full-width -->
+  <div class="gal-full reveal">
+    <img src="foto2.jpg" alt="vyve fotografia"/>
+  </div>
+
+  <!-- Linha 2: dois retratos lado a lado -->
+  <div class="gal-2col reveal">
+    <div class="gal-cell">
+      <img src="foto3.jpg" alt="vyve fotografia"/>
+    </div>
+    <div class="gal-cell">
+      <img src="foto4.jpg" alt="vyve fotografia"/>
+    </div>
+  </div>
+
+  <!-- Linha 3: paisagem full-width -->
+  <div class="gal-full reveal">
+    <img src="foto6.jpg" alt="vyve fotografia"/>
+  </div>
+
+  <!-- Linha 4: dois retratos -->
+  <div class="gal-2col reveal">
+    <div class="gal-cell">
+      <img src="foto5.jpg" alt="vyve fotografia"/>
+    </div>
+    <div class="gal-cell">
+      <img src="foto7.jpg" alt="vyve fotografia"/>
+    </div>
+  </div>
+
+  <!-- Linha 5: duas paisagens -->
+  <div class="gal-2col reveal">
+    <div class="gal-cell">
+      <img src="foto8.jpg" alt="vyve fotografia"/>
+    </div>
+    <div class="gal-cell">
+      <img src="foto9.jpg" alt="vyve fotografia"/>
+    </div>
+  </div>
+
+  <!-- Linha 6: paisagem full-width — fechamento -->
+  <div class="gal-full reveal">
+    <img src="foto1.jpg" alt="vyve fotografia"/>
+  </div>
+
+</section>
+
+
+<!-- ═══ STATS STRIP ═══ -->
+<div class="stats reveal">
+  <div class="stat">
+    <span class="stat-n">4</span>
+    <span class="stat-l">serviços disponíveis</span>
+  </div>
+  <div class="stat">
+    <span class="stat-n">∞</span>
+    <span class="stat-l">momentos eternizados</span>
+  </div>
+  <div class="stat">
+    <span class="stat-n">MG</span>
+    <span class="stat-l">Espírito Santo do Dourado e região</span>
+  </div>
+</div>
+
+<!-- ═══ SOBRE ═══ -->
+<section class="about" id="sobre">
+  <div class="about-photo">
+    <img src="foto-sobre.jpg" alt="Evelyne Rodrigues — vyve fotografia"/>
+    <div class="about-bg-text">SOBRE</div>
+  </div>
+
+  <div class="about-content reveal">
+    <div class="about-label">Quem é Evelyne</div>
+    <!-- EDITE AQUI -->
+    <h2 class="about-h">
+      Apaixonada<br/>pela arte de<br/><em>eternizar</em>
+    </h2>
+    <p class="about-p">Sou <strong>Evelyne Rodrigues</strong>, fotógrafa de Espírito Santo do Dourado e região. A minha relação com a fotografia nasceu de uma paixão profunda pelo que não pode ser revivido — apenas relembrado.</p>
+    <p class="about-p">Acredito que <strong>documentar momentos especiais é transformá-los em eternas lembranças</strong>. Os olhares trocados, os sorrisos espontâneos, os abraços que apertam — esses instantes merecem ser guardados com cuidado e sensibilidade.</p>
+    <p class="about-p">Trabalho com leveza e presença, criando um ambiente aconchegante para que você se sinta completamente à vontade. O resultado são fotos verdadeiras, cheias de emoção e vida.</p>
+    <div class="sig">vyve</div>
+  </div>
+</section>
+
+
+<!-- ═══ SERVIÇOS ═══ -->
+<section class="services" id="servicos">
+  <div class="svc-head reveal">
+    <!-- EDITE AQUI -->
+    <h2 class="svc-title">O que<br/>eu <i>faço</i></h2>
+    <p class="svc-intro">Cada sessão é pensada com carinho para ser uma experiência única. Atendo Espírito Santo do Dourado e região.</p>
+  </div>
+
+  <div class="svc-list">
+
+    <!-- SERVIÇO 1 — EDITE AQUI -->
+    <div class="svc-item reveal">
+      <div class="svc-n">01</div>
+      <div class="svc-name">Ensaio Individual</div>
+      <div class="svc-detail">
+        <div class="svc-desc">Uma sessão só sua. Com direção leve e olhar atento, capturo sua essência de um jeito natural, espontâneo e bonito.</div>
+        <div class="svc-tags">
+          <span class="svc-tag">Locação externa</span>
+          <span class="svc-tag">Direção de poses</span>
+          <span class="svc-tag">Alta resolução</span>
+          <span class="svc-tag">Galeria digital privada</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SERVIÇO 2 — EDITE AQUI -->
+    <div class="svc-item reveal">
+      <div class="svc-n">02</div>
+      <div class="svc-name">Ensaio de Família</div>
+      <div class="svc-detail">
+        <div class="svc-desc">Risadas reais, abraços verdadeiros e momentos espontâneos registrados com carinho. O amor de uma família eternizado.</div>
+        <div class="svc-tags">
+          <span class="svc-tag">Ambiente familiar</span>
+          <span class="svc-tag">Clima leve</span>
+          <span class="svc-tag">Alta resolução</span>
+          <span class="svc-tag">Galeria digital privada</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SERVIÇO 3 — EDITE AQUI -->
+    <div class="svc-item reveal">
+      <div class="svc-n">03</div>
+      <div class="svc-name">Ensaio Gestante</div>
+      <div class="svc-detail">
+        <div class="svc-desc">A fase mais delicada e especial da vida, preservada com sensibilidade. Um ensaio que celebra a beleza da maternidade e guarda para sempre essa emoção única.</div>
+        <div class="svc-tags">
+          <span class="svc-tag">Externa ou estúdio</span>
+          <span class="svc-tag">Edição suave</span>
+          <span class="svc-tag">Alta resolução</span>
+          <span class="svc-tag">Galeria digital privada</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SERVIÇO 4 — EDITE AQUI -->
+    <div class="svc-item reveal">
+      <div class="svc-n">04</div>
+      <div class="svc-name">Fotografia de Eventos</div>
+      <div class="svc-detail">
+        <div class="svc-desc">Aniversários, festas e celebrações merecem ser lembrados. Capturo a energia, os detalhes e os momentos espontâneos que fazem cada evento único e especial.</div>
+        <div class="svc-tags">
+          <span class="svc-tag">Aniversários</span>
+          <span class="svc-tag">Festas e celebrações</span>
+          <span class="svc-tag">Cobertura completa</span>
+          <span class="svc-tag">Galeria digital privada</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ═══ CONTATO ═══ -->
+<section class="contact" id="contato">
+  <div class="contact-bg">vyve</div>
+  <div class="contact-inner reveal">
+    <div class="contact-label">Vamos conversar</div>
+    <!-- EDITE AQUI -->
+    <h2 class="contact-h">
+      conta<br/><em>a sua</em>
+      <strong>história</strong>
+    </h2>
+    <p class="contact-txt">
+      Me chama no WhatsApp! Adoro conversar, entender o que você tem em mente e juntas criar algo lindo. Respondo rápido. ✨
+    </p>
+    <div class="contact-btns">
+      <!-- EDITE AQUI — número: troque 5535997743447 pelo número com DDI 55 -->
+      <a href="https://wa.me/5535997743447?text=Olá%20Evelyne!%20Gostaria%20de%20saber%20mais%20sobre%20os%20seus%20serviços%20de%20fotografia." class="btn-wa" target="_blank" rel="noopener">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        WhatsApp
+      </a>
+      <!-- EDITE AQUI — Instagram -->
+      <a href="https://instagram.com/" class="btn-ig" target="_blank" rel="noopener">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+        Instagram
+      </a>
+    </div>
+    <!-- EDITE AQUI -->
+    <p class="contact-mail">Ou por e-mail: <a href="mailto:vyvefotografia@gmail.com">vyvefotografia@gmail.com</a></p>
+  </div>
+</section>
+
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="f-logo">vyve</div>
+  <span>© 2025 · Evelyne Rodrigues · Espírito Santo do Dourado · MG</span>
+  <div style="display:flex;gap:2rem">
+    <a href="#galeria">Galeria</a>
+    <a href="#contato">Contato</a>
+  </div>
+</footer>
+
+
+<script>
+// ── Cursor ──
+const cur=document.getElementById('cur'),cur2=document.getElementById('cur2');
+let mx=0,my=0,cx=0,cy=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function loop(){cx+=(mx-cx)*.12;cy+=(my-cy)*.12;cur2.style.left=cx+'px';cur2.style.top=cy+'px';requestAnimationFrame(loop)})();
+document.querySelectorAll('a,button').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.width='20px';cur.style.height='20px';cur2.style.width='64px';cur2.style.height='64px'});
+  el.addEventListener('mouseleave',()=>{cur.style.width='10px';cur.style.height='10px';cur2.style.width='36px';cur2.style.height='36px'});
+});
+
+// ── Nav scroll ──
+const hdr=document.getElementById('hdr');
+window.addEventListener('scroll',()=>{hdr.classList.toggle('scrolled',window.scrollY>60)},{passive:true});
+
+// ── Hero parallax com headroom seguro ──
+const heroImg=document.querySelector('.hero-img');
+window.addEventListener('scroll',()=>{
+  const s=window.scrollY;
+  if(heroImg&&s<window.innerHeight)heroImg.style.transform=`translateY(${s*.15}px)`;
+},{passive:true});
+
+// ── Reveal on scroll (stagger corrigido por lote, não por índice global) ──
+const obs=new IntersectionObserver(entries=>{
+  let delay=0;
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      setTimeout(()=>e.target.classList.add('visible'),delay);
+      delay+=80;
+      obs.unobserve(e.target);
+    }
+  });
+},{threshold:.06,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+// ── Hamburger menu mobile ──
+const ham=document.getElementById('ham'),navR=document.getElementById('navR');
+if(ham&&navR){
+  ham.addEventListener('click',()=>{
+    const open=ham.classList.toggle('open');
+    navR.classList.toggle('open',open);
+    document.body.style.overflow=open?'hidden':'';
+    ham.setAttribute('aria-label',open?'Fechar menu':'Abrir menu');
+  });
+  navR.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{
+    ham.classList.remove('open');navR.classList.remove('open');document.body.style.overflow='';
+  }));
+}
+</script>
+
+</body>
+</html>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
